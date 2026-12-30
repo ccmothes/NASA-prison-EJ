@@ -26,7 +26,7 @@ wildfire_risk <- calc_wildfire_risk(
 ozone <- calc_ozone(
   sf_obj = prisons, 
   folder = "data/raw/air_quality/o3_daily/",
-  dist = 1000, years = c(2014, 2016)
+  years = c(2014, 2016)
 )
 
 

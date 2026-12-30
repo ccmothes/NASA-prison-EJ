@@ -56,7 +56,7 @@ href="https://www.fs.usda.gov/rds/archive/catalog/RDS-2015-0047-4">Wildfire
 Hazard Potential for the United States</a></td>
 <td>calc_wildfire_risk.R</td>
 <td></td>
-<td>Mean wildfire hazard potential within prison boundary + 1km
+<td>Area-weighted mean wildfire hazard potential within prison boundary + 1km
 buffer</td>
 <td>2024</td>
 <td>270 m</td>
@@ -96,7 +96,7 @@ St. Louis - van Donkelaar et al. 2024. North American Regional
 Estimates</a></td>
 <td>calc_pm25.R</td>
 <td>process_data/process_pm25.R</td>
-<td>Average annual PM2.5 levels within prison boundaries + 1km
+<td>Area-weighted average annual PM2.5 levels within prison boundaries + 1km
 buffer</td>
 <td>2021-2023</td>
 <td>1 km</td>

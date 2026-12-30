@@ -83,7 +83,7 @@ pm25 <-
 #### Pesticides
 
 ```{r}
-pesticides <- calc_pesticides(prisons,
+pesticides <- calc_pesticides(ice_facilities,
                               folder = "data/phase2/raw/pesticide/PEST-CHEMGRIDS_v2/NC/",
                               dist = 0, # resolution is 5km
                               id_column = "object_id",

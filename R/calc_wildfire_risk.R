@@ -1,7 +1,8 @@
 #' Calculate wildfire risk
 #'
-#' This function calculates mean wildfire hazard potential within given the spatial boundaries + specified
-#' buffer distance around each boundary. This function is designed to work for spatial objects that span CONUS,
+#' This function calculates the area-weighted mean wildfire hazard potential within the given spatial boundaries +
+#' specified buffer distance around each boundary. Each raster cell is weighted by the area of the cell that falls
+#' inside the buffer, so cells only partly covered count proportionally. This function is designed to work for spatial objects that span CONUS,
 #' AK and HI, as wildfire hazard potential data is shared separately for CONUS, AK and HI which have unique projections.
 #'
 #' @param sf_obj    An sf object of all polygons to be assessed
@@ -16,7 +17,7 @@
 #' @param save      Whether to save (TRUE) the resulting dataframe (as .csv) or not (FALSE)
 #' @param out_path  If `save = TRUE`, the file path to the folder to save the output csv to.
 #'
-#' @return A tibble with mean wildfire hazard potential for each spatial object
+#' @return A tibble with area-weighted mean wildfire hazard potential for each spatial object
 calc_wildfire_risk <- function(sf_obj,
                                file,
                                dist = 1000,
@@ -32,13 +33,18 @@ calc_wildfire_risk <- function(sf_obj,
   # read in CONUS raster
   wf_conus <- rast(paste0(file, "whp2023_cnt_conus.tif"))
   
-  # Calculates each wildfire risk value within its boundary
+  # Calculates the area-weighted mean wildfire risk value within each boundary
   extract_risk <- function(facility_obj, raster_obj) {
+    
+    # no facilities in this region (e.g., none in AK or HI)
+    if (nrow(facility_obj) == 0) {
+      return(facility_obj %>% st_drop_geometry() %>% mutate(wildfire_risk = numeric(0)))
+    }
+    
     df <- facility_obj %>%
-      mutate(wildfire_risk = terra::extract(raster_obj, facility_obj, fun = "mean", na.rm = TRUE)) %>%
-      unnest(cols = wildfire_risk) %>%
-      select(!ID) %>%
-      rename("wildfire_risk" = names(raster_obj)) %>%
+      mutate(wildfire_risk = exactextractr::exact_extract(
+        raster_obj, ., fun = "weighted_mean", weights = "area", progress = FALSE
+      )) %>%
       st_drop_geometry()
     
     return(df)
