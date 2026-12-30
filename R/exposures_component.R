@@ -85,7 +85,12 @@ exposures_component <-
       )) %>%
       rowwise() %>%
       # calculate exposure component score (geometric mean of indicator percentiles)
-      mutate(exposure_score = gm_mean(c_across(contains("pcntl"))))
+      mutate(exposure_score = gm_mean(c_across(all_of(c(
+        "mean_ozone_pcntl",
+        "avg_pm25_pcntl",
+        "pesticide_mean_kg_pcntl",
+        "trafficProx_pcntl"
+      )))))
     
     if (save == TRUE) {
       write_csv(df, file = paste0(out_path, "/exposures_component_", Sys.Date(), ".csv"))
