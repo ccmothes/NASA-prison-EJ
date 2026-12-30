@@ -71,6 +71,10 @@ climate_component <-
         map_df(~ read_csv(.))
     }
     
+    # name of the canopy cover column (differs between GEE exports)
+    canopy_col <- str_subset(names(canopy_cover), regex("canopy_cover|tree_cover", ignore_case = TRUE))
+    stopifnot("canopy cover data must have exactly one canopy cover column" = length(canopy_col) == 1)
+    
     ## JOIN AND SCORE ---------------------------------
     
     df <-
@@ -85,12 +89,18 @@ climate_component <-
         .names = "{col}_{fn}"
       )) %>%
       # need to inverse canopy cover since high value is good
-      mutate(across(matches("canopy_cover|tree_cover", ignore.case = TRUE),
+      mutate(across(all_of(canopy_col),
                     ~ cume_dist(desc(.)) * 100,
                     .names = "{.col}_pcntl")) %>%
       rowwise() %>%
-      # calculate climate component score (average all indicator percentile values per facility)
-      mutate(climate_score = gm_mean(c_across(contains("pcntl"))))
+      # calculate climate component score (geometric mean of the four indicator percentiles)
+      # flood uses percent of area only, not flood_risk_area_m2
+      mutate(climate_score = gm_mean(c_across(all_of(c(
+        "flood_risk_percent_pcntl",
+        "wildfire_risk_pcntl",
+        "lst_avg_pcntl",
+        paste0(canopy_col, "_pcntl")
+      )))))
     
     
     if (save == TRUE) {
