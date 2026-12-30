@@ -37,10 +37,10 @@ You can also run the indicator functions individually as opposed to as component
 ```{r}
 # calculate climate component
 climate_scores <- climate_component(
-  prisons = prisons,
-  fire_file = "data/raw/wildfire/whp2020_GeoTIF/",
-  heat_risk_file = "data/processed/heat_exposure/lst_average.csv",
-  canopy_cover_folder = "data/processed/canopy_cover/",
+  sf_obj = prisons,
+  fire_file = "data/phase2/raw/wildfire_risk/Data/whp2023_GeoTIF/",
+  heat_risk_file = "data/phase2/processed/lst/prison_lst_daily_MODIS_2026-04-27.csv",
+  canopy_cover_folder = "data/phase2/processed/canopy_cover/",
   save = TRUE,
   out_path = "outputs/"
 )
@@ -48,21 +48,21 @@ climate_scores <- climate_component(
 
 ```{r}
 # calculate environmental exposures component
-exposures_scores <- exposures_component(prisons = prisons, 
-                                        ozone_folder = "data/raw/air_quality/o3_daily/",
-                                        pm25_folder = "data/raw/air_quality/pm2.5_sedac/",
-                                        pesticide_folder = "data/raw/pesticides/ferman-v1-pest-chemgrids-v1-01-geotiff",
-                                        traffic_file = "data/processed/traffic_proximity/aadt_2018.RData",
+exposure_scores <- exposures_component(sf_obj = prisons, 
+                                        ozone_folder = "data/phase2/raw/ozone/",
+                                        pm25_folder = "data/phase2/processed/PM2.5",
+                                        pesticide_folder = "data/phase2/raw/pesticide/PEST-CHEMGRIDS_v2/NC/",
+                                        traffic_file = "data/phase2/processed/traffic/aadt_2023.RData",
                                         save = TRUE, 
                                         out_path = "outputs/")
 ```
 
 ```{r}
 # calculate environmental effects component
-effects_scores <- effects_component(prisons = prisons, 
-                                    rmp_file = "data/raw/EPA_RMP/EPA_Emergency_Response_(ER)_Risk_Management_Plan_(RMP)_Facilities.csv",
-                                    npl_file = "data/processed/npl_addresses_geocoded_arc_sf.csv",
-                                    haz_file = "data/processed/hazardous_waste/TSD_LQGs.csv",
+effects_scores <- effects_component(sf_obj = prisons, 
+                                    rmp_file = "data/phase2/raw/RMP/EPA RMP Spreadsheets — The Data Liberation Project - Facilities.csv",
+                                    npl_file = "data/phase2/processed/NPL/NPL_arc_geocode.shp",
+                                    haz_file = "data/phase2/processed/hazardous_waste/TSD_LQGs.csv",
                                     save = TRUE, out_path = "outputs/")
 ```
 
@@ -126,7 +126,7 @@ final_df <- list(climate_scores, exposure_scores, effects_scores) %>%
 final_df %>% st_as_sf() %>% write_sf(paste0("outputs/final_df_", Sys.Date(), ".shp"))
 
 final_df %>% 
-  select(-geometry) %>% 
+  select(-geom) %>% 
   write_csv(paste0("outputs/final_df_", Sys.Date(), ".csv"))
 
 ```

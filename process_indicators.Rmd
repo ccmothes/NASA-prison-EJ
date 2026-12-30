@@ -26,7 +26,7 @@ prisons <- read_sf("data/phase2/processed/prisons/study_prisons.gpkg")
 ```{r}
 # flood risk (takes 1-2 days to run)
 flood_risk <- calc_flood_risk(
-  data = prisons,
+  sf_obj = prisons,
   dist = 1000,
   save = TRUE,
   out_path = "outputs/"
@@ -51,7 +51,7 @@ wildfire_risk <- calc_wildfire_risk(
 ozone <- calc_ozone(
   sf_obj = prisons, 
   years    = c(2019, 2021, 2022),
-  data_dir = "data/phase2/raw/ozone",
+  folder   = "data/phase2/raw/ozone",
   save     = TRUE,
   out_path = "outputs/"
 )
