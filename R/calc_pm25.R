@@ -1,7 +1,8 @@
 #' Calculate PM2.5 risk
 #' 
-#' This function calculates the PM2.5 levels averaged within each facility boundary + buffer using the
-#' SEDAC 1km CONUS PM2.5 dataset for 2000-2016
+#' This function calculates the area-weighted mean PM2.5 level within each facility boundary + buffer using the
+#' SEDAC 1km CONUS PM2.5 dataset for 2000-2016. Each raster cell is weighted by the area of the cell that
+#' falls inside the buffer, so cells only partly covered count proportionally.
 #' 
 #' @param sf_obj    An sf object of all polygons to be assessed
 #' @param folder    The filepath to the folder with all the PM2.5 rasters
@@ -13,7 +14,7 @@
 #' @param save      Whether to save (TRUE) the resulting dataframe (as .csv) or not (FALSE)
 #' @param out_path  If `save = TRUE`, the file path to save the dataframe.
 #' 
-#' @return A tibble with total mean PM2.5 across selected years within each buffered polygon boundary
+#' @return A tibble with area-weighted mean PM2.5 across selected years within each buffered polygon boundary
 calc_pm25 <-
   function(sf_obj,
            folder,
@@ -39,8 +40,10 @@ calc_pm25 <-
       sf_buff <- st_transform(sf_buff, crs = crs(avg_pm25))
     }
     
-    # calculate average PM2.5 within each buffer
-    sf_buff$avg_pm25 <- terra::extract(avg_pm25, sf_buff, fun = "mean", na.rm = TRUE)[, 2]
+    # calculate area-weighted average PM2.5 within each buffer
+    sf_buff$avg_pm25 <- exactextractr::exact_extract(
+      avg_pm25, sf_buff, fun = "weighted_mean", weights = "area", progress = FALSE
+    )
     
     # clean dataset to return just facility ID and calculated value
     sf_pm25 <- sf_buff %>% 
